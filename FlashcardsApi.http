@@ -1,0 +1,25 @@
+@FlashcardsApi_HostAddress = http://localhost:5152
+
+### Criar um flashcard
+POST {{FlashcardsApi_HostAddress}}/flashcards
+Content-Type: application/json
+
+### Gerar relatório
+POST {{FlashcardsApi_HostAddress}}/flashcards/relatorio
+
+{
+  "palavra": "deploy",
+  "traducao": "implantar",
+  "categoria": "Profissional"
+}
+
+### Listar o que precisa revisar hoje
+GET {{FlashcardsApi_HostAddress}}/flashcards/hoje
+
+### Revisar o flashcard de id 1
+POST {{FlashcardsApi_HostAddress}}/flashcards/1/revisar
+Content-Type: application/json
+
+{
+  "acertou": true
+}

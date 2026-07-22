@@ -1,0 +1,570 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Flashcards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FBF1E1;
+            --pink: #F5C6CE;
+            --pink-dark: #E8A0AE;
+            --mint: #BFE8CB;
+            --mint-dark: #8FCBA3;
+            --coral: #F4A6A0;
+            --coral-dark: #DC7A73;
+            --ink: #2B2B2B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            background: var(--cream);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 200px;
+            background: var(--pink);
+            border-right: 4px solid var(--ink);
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-family: 'Press Start 2P';
+            font-size: 12px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .nav-item {
+            font-family: 'Press Start 2P';
+            font-size: 10px;
+            background: var(--cream);
+            border: 3px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            padding: 12px 10px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+            .nav-item.ativo {
+                background: var(--mint);
+            }
+
+        .content {
+            margin-left: 232px;
+            padding: 40px;
+            max-width: 760px;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P';
+            font-size: 20px;
+            text-shadow: 3px 3px 0 var(--pink-dark);
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-family: 'Press Start 2P';
+            font-size: 14px;
+            margin-top: 36px;
+            margin-bottom: 16px;
+        }
+
+        .pixel-btn {
+            font-family: 'Press Start 2P';
+            font-size: 11px;
+            padding: 14px 18px;
+            border: 3px solid var(--ink);
+            background: var(--mint);
+            box-shadow: 4px 4px 0 var(--ink);
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+            .pixel-btn:active {
+                transform: translate(4px,4px);
+                box-shadow: 0 0 0 var(--ink);
+            }
+
+            .pixel-btn.coral {
+                background: var(--coral);
+            }
+
+            .pixel-btn:disabled {
+                opacity: 0.6;
+                cursor: default;
+            }
+
+        .home-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .home-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .banner-card {
+            border: 4px solid var(--ink);
+            box-shadow: 6px 6px 0 var(--ink);
+            overflow: hidden;
+            width: 220px;
+            flex-shrink: 0;
+        }
+
+            .banner-card img {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+
+        .metric-card {
+            background: white;
+            border: 4px solid var(--ink);
+            box-shadow: 6px 6px 0 var(--ink);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .barra-fundo {
+            background: var(--cream);
+            border: 3px solid var(--ink);
+            height: 26px;
+            margin: 10px 0 18px 0;
+        }
+
+        .barra-preenchida {
+            background: var(--mint-dark);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .semana-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+            .semana-item.prioridade {
+                background: var(--pink);
+                padding: 6px 8px;
+                border: 2px solid var(--ink);
+            }
+
+        .semana-barra-fundo {
+            flex: 1;
+            background: var(--cream);
+            border: 2px solid var(--ink);
+            height: 18px;
+            margin: 0 10px;
+        }
+
+        .semana-barra-preenchida {
+            height: 100%;
+        }
+
+            .semana-barra-preenchida.ok {
+                background: var(--mint-dark);
+            }
+
+            .semana-barra-preenchida.falta {
+                background: var(--coral);
+            }
+
+        .relatorio-link {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: var(--mint);
+            border: 2px solid var(--ink);
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .contagem {
+            font-size: 22px;
+        }
+
+            .contagem.urgente {
+                color: var(--coral-dark);
+                font-weight: bold;
+            }
+
+        .categoria-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .categoria-card {
+            font-family: 'Press Start 2P';
+            font-size: 11px;
+            background: white;
+            border: 4px solid var(--ink);
+            box-shadow: 6px 6px 0 var(--ink);
+            padding: 24px 14px;
+            cursor: pointer;
+            text-align: center;
+            width: 150px;
+            line-height: 1.8;
+            word-wrap: break-word;
+        }
+
+            .categoria-card.nova {
+                background: var(--mint);
+            }
+
+        .flashcard {
+            background: white;
+            border: 4px solid var(--ink);
+            box-shadow: 6px 6px 0 var(--ink);
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+            .flashcard .palavra {
+                font-family: 'Press Start 2P';
+                font-size: 20px;
+                margin: 0;
+            }
+
+            .flashcard .traducao {
+                font-size: 26px;
+                color: var(--coral-dark);
+                margin-top: 16px;
+            }
+
+            .flashcard .dica {
+                font-size: 16px;
+                color: #999;
+                margin-top: 16px;
+            }
+
+        .botoes-revisao {
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            border: 4px solid var(--ink);
+            box-shadow: 6px 6px 0 var(--ink);
+            padding: 20px;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px;
+            border: 3px solid var(--ink);
+            font-family: 'VT323';
+            font-size: 18px;
+        }
+
+        .view[hidden] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="logo">🌸 Flashcards</div>
+        <div class="nav-item" data-view="home">🏠 Menu</div>
+        <div class="nav-item" data-view="categorias">📂 Categorias</div>
+    </nav>
+
+    <main class="content">
+
+        <section id="view-home" class="view">
+            <h1>Seu progresso</h1>
+            <div class="home-layout">
+                <div class="home-info">
+                    <div class="metric-card">
+                        <div id="metrica-total">0 / 345 cards</div>
+                        <div class="barra-fundo"><div class="barra-preenchida" id="metrica-barra"></div></div>
+                    </div>
+
+                    <h2>Essa semana (meta: 15, prioridade Profissional)</h2>
+                    <div class="metric-card" id="metrica-semanal"></div>
+
+                    <h2>Entrega pra professora</h2>
+                    <div class="metric-card">
+                        <div id="proxima-entrega" style="margin-bottom: 14px;"></div>
+                        <button class="pixel-btn coral" id="btn-relatorio">📤 Gerar relatório de hoje</button>
+                        <div id="relatorio-resultado" style="margin-top: 14px;"></div>
+                    </div>
+
+                    <button class="pixel-btn" data-view="categorias">Ver categorias →</button>
+                </div>
+
+                <div class="banner-card">
+                    <img src="imagens/miku.png" alt="Miku">
+                </div>
+            </div>
+        </section>
+
+        <section id="view-categorias" class="view" hidden>
+            <h1>Categorias</h1>
+            <div class="categoria-grid" id="categoria-grid"></div>
+        </section>
+
+        <section id="view-categoria-detalhe" class="view" hidden>
+            <h1 id="categoria-titulo"></h1>
+            <p id="categoria-info"></p>
+            <button class="pixel-btn coral" id="btn-estudar">▶ Estudar</button>
+
+            <div id="estudo-area" hidden></div>
+
+            <h2>Adicionar novo card</h2>
+            <form id="formNovo">
+                <input type="text" id="palavra" placeholder="Palavra em inglês" required>
+                <input type="text" id="traducao" placeholder="Tradução" required>
+                <button type="submit" class="pixel-btn">Adicionar</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script>
+        let todosCards = [];
+        let categoriaAtual = null;
+        let filaEstudo = [];
+        let cardAtualEstudo = null;
+        let mostrandoTraducao = false;
+        const ICONES = ['📁', '🎯', '🌟', '📌', '🔖', '🎨', '🍀', '🍓'];
+
+        function ordenarComPrioridade(categorias) {
+            return [...categorias].sort((a, b) => {
+                if (a.toLowerCase() === 'profissional') return -1;
+                if (b.toLowerCase() === 'profissional') return 1;
+                return 0;
+            });
+        }
+
+        function mostrarView(nome) {
+            document.querySelectorAll('.view').forEach(v => v.hidden = true);
+            document.getElementById('view-' + nome).hidden = false;
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('ativo'));
+            const nav = document.querySelector('.nav-item[data-view="' + nome + '"]');
+            if (nav) nav.classList.add('ativo');
+            if (nome === 'categorias') renderCategorias();
+        }
+
+        async function carregarTodos() {
+            const resp = await fetch('/flashcards');
+            todosCards = await resp.json();
+            atualizarMetricas();
+        }
+
+        function categoriasUnicas() {
+            return [...new Set(todosCards.map(c => c.categoria))].filter(c => c);
+        }
+
+        function atualizarMetricas() {
+            const total = todosCards.length;
+            const meta = 345;
+            const pct = Math.min(100, Math.round((total / meta) * 100));
+            document.getElementById('metrica-total').textContent = total + ' / ' + meta + ' cards';
+            document.getElementById('metrica-barra').style.width = pct + '%';
+
+            const seteDiasAtras = new Date();
+            seteDiasAtras.setDate(seteDiasAtras.getDate() - 7);
+
+            const categorias = ordenarComPrioridade(categoriasUnicas());
+            const semanalDiv = document.getElementById('metrica-semanal');
+            if (categorias.length === 0) {
+                semanalDiv.innerHTML = '<p>Nenhuma categoria ainda.</p>';
+                return;
+            }
+            semanalDiv.innerHTML = categorias.map(cat => {
+                const prioridade = cat.toLowerCase() === 'profissional';
+                const count = todosCards.filter(c =>
+                    c.categoria === cat && c.dataCriacao && new Date(c.dataCriacao) >= seteDiasAtras
+                ).length;
+                const pctSemana = Math.min(100, Math.round((count / 15) * 100));
+                const classe = count >= 15 ? 'ok' : 'falta';
+                return '<div class="semana-item' + (prioridade ? ' prioridade' : '') + '">' +
+                    '<span>' + (prioridade ? '🎯 ' : '') + cat + '</span>' +
+                    '<div class="semana-barra-fundo"><div class="semana-barra-preenchida ' + classe + '" style="width:' + pctSemana + '%"></div></div>' +
+                    '<span>' + count + ' / 15</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderCategorias() {
+            const categorias = ordenarComPrioridade(categoriasUnicas());
+            const grid = document.getElementById('categoria-grid');
+            let html = categorias.map((cat, i) =>
+                '<div class="categoria-card" data-cat="' + cat + '">' + ICONES[i % ICONES.length] + '<br>' + cat + '</div>'
+            ).join('');
+            html += '<div class="categoria-card nova" id="btn-nova-categoria">➕<br>Nova</div>';
+            grid.innerHTML = html;
+
+            document.querySelectorAll('.categoria-card[data-cat]').forEach(item => {
+                item.addEventListener('click', () => abrirCategoria(item.dataset.cat));
+            });
+            document.getElementById('btn-nova-categoria').addEventListener('click', () => {
+                const nome = prompt('Nome da nova categoria:');
+                if (nome && nome.trim()) abrirCategoria(nome.trim());
+            });
+        }
+
+        function abrirCategoria(categoria) {
+            categoriaAtual = categoria;
+            document.getElementById('categoria-titulo').textContent = categoria;
+            const count = todosCards.filter(c => c.categoria === categoria).length;
+            document.getElementById('categoria-info').textContent = count + ' cards cadastrados nessa categoria';
+            document.getElementById('estudo-area').hidden = true;
+            document.getElementById('btn-estudar').hidden = false;
+            mostrarView('categoria-detalhe');
+        }
+
+        async function iniciarEstudo() {
+            const resp = await fetch('/flashcards/hoje');
+            const hoje = await resp.json();
+            filaEstudo = hoje.filter(c => c.categoria === categoriaAtual);
+            document.getElementById('btn-estudar').hidden = true;
+            document.getElementById('estudo-area').hidden = false;
+            proximoCard();
+        }
+
+        function proximoCard() {
+            mostrandoTraducao = false;
+            if (filaEstudo.length === 0) {
+                document.getElementById('estudo-area').innerHTML = '<div class="flashcard"><p>Tudo revisado por hoje nessa categoria! 🎉</p></div>';
+                return;
+            }
+            cardAtualEstudo = filaEstudo[0];
+            renderCard();
+        }
+
+        function renderCard() {
+            let html = '<div class="flashcard" onclick="virarCard()">';
+            html += '<p class="palavra">' + cardAtualEstudo.palavra + '</p>';
+            html += mostrandoTraducao
+                ? '<p class="traducao">' + cardAtualEstudo.traducao + '</p>'
+                : '<p class="dica">toque pra virar</p>';
+            html += '</div>';
+            if (mostrandoTraducao) {
+                html += '<div class="botoes-revisao">';
+                html += '<button class="pixel-btn" onclick="responder(true)">✔ Acertei</button>';
+                html += '<button class="pixel-btn coral" onclick="responder(false)">✘ Errei</button>';
+                html += '</div>';
+            }
+            document.getElementById('estudo-area').innerHTML = html;
+        }
+
+        function virarCard() {
+            mostrandoTraducao = true;
+            renderCard();
+        }
+
+        async function responder(acertou) {
+            await fetch('/flashcards/' + cardAtualEstudo.id + '/revisar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ acertou })
+            });
+            filaEstudo.shift();
+            proximoCard();
+            carregarTodos();
+        }
+
+        function atualizarContagem() {
+            const ultimo = localStorage.getItem('ultimoRelatorio');
+            const div = document.getElementById('proxima-entrega');
+            if (!ultimo) {
+                div.innerHTML = '<span class="contagem">Gere seu primeiro relatório pra começar a contagem de 4 semanas.</span>';
+                return;
+            }
+            const proxima = new Date(ultimo + 'T00:00:00');
+            proxima.setDate(proxima.getDate() + 28);
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            const diasRestantes = Math.ceil((proxima - hoje) / (1000 * 60 * 60 * 24));
+
+            if (diasRestantes <= 0) {
+                div.innerHTML = '<span class="contagem urgente">⏰ Prazo da próxima entrega já passou ou é hoje!</span>';
+            } else {
+                const classe = diasRestantes <= 3 ? 'contagem urgente' : 'contagem';
+                div.innerHTML = '<span class="' + classe + '">⏳ Faltam ' + diasRestantes + ' dias pra próxima entrega (' + proxima.toLocaleDateString('pt-BR') + ')</span>';
+            }
+        }
+
+        async function gerarRelatorio() {
+            const btn = document.getElementById('btn-relatorio');
+            const resultado = document.getElementById('relatorio-resultado');
+            btn.disabled = true;
+            btn.textContent = 'Gerando...';
+            resultado.innerHTML = '';
+
+            try {
+                const resp = await fetch('/flashcards/relatorio', { method: 'POST' });
+                const dados = await resp.json();
+                if (dados.sucesso) {
+                    localStorage.setItem('ultimoRelatorio', new Date().toISOString().slice(0, 10));
+                    atualizarContagem();
+                    resultado.innerHTML = '✅ Relatório enviado! <a class="relatorio-link" href="' + (dados.docUrl || dados.pastaUrl) + '" target="_blank">Abrir no Drive →</a>';
+                } else {
+                    resultado.innerHTML = '❌ Algo deu errado, tenta de novo.';
+                }
+            } catch (err) {
+                resultado.innerHTML = '❌ Erro de conexão, confirma se a aplicação está rodando.';
+            }
+
+            btn.disabled = false;
+            btn.textContent = '📤 Gerar relatório de hoje';
+        }
+
+        document.getElementById('formNovo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetch('/flashcards', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    palavra: document.getElementById('palavra').value,
+                    traducao: document.getElementById('traducao').value,
+                    categoria: categoriaAtual
+                })
+            });
+            e.target.reset();
+            await carregarTodos();
+            const count = todosCards.filter(c => c.categoria === categoriaAtual).length;
+            document.getElementById('categoria-info').textContent = count + ' cards cadastrados nessa categoria';
+        });
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => mostrarView(item.dataset.view));
+        });
+
+        document.getElementById('btn-estudar').addEventListener('click', iniciarEstudo);
+        document.getElementById('btn-relatorio').addEventListener('click', gerarRelatorio);
+
+        carregarTodos();
+        atualizarContagem();
+        mostrarView('home');
+    </script>
+
+</body>
+</html>
