@@ -27,6 +27,15 @@ public class FlashcardsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Criar(Flashcard novoCard)
     {
+        var duplicado = await _context.Flashcards.AnyAsync(c =>
+            c.Categoria == novoCard.Categoria &&
+            c.Palavra.ToLower() == novoCard.Palavra.ToLower());
+
+        if (duplicado)
+        {
+            return Conflict(new { mensagem = "Já existe um card com essa palavra nessa categoria." });
+        }
+
         _context.Flashcards.Add(novoCard);
         await _context.SaveChangesAsync();
         return Ok(novoCard);
@@ -60,6 +69,40 @@ public class FlashcardsController : ControllerBase
         return Ok(card);
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Editar(int id, Flashcard cardEditado)
+    {
+        var card = await _context.Flashcards.FindAsync(id);
+        if (card == null) return NotFound();
+
+        card.Palavra = cardEditado.Palavra;
+        card.Traducao = cardEditado.Traducao;
+        await _context.SaveChangesAsync();
+        return Ok(card);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Excluir(int id)
+    {
+        var card = await _context.Flashcards.FindAsync(id);
+        if (card == null) return NotFound();
+
+        _context.Flashcards.Remove(card);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("categoria/{nome}")]
+    public async Task<IActionResult> ExcluirCategoria(string nome)
+    {
+        var cards = await _context.Flashcards.Where(c => c.Categoria == nome).ToListAsync();
+        if (cards.Count == 0) return NotFound();
+
+        _context.Flashcards.RemoveRange(cards);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
     [HttpPost("relatorio")]
     public async Task<IActionResult> GerarRelatorio()
     {
@@ -81,7 +124,11 @@ public class FlashcardsController : ControllerBase
                 prioridade = cat == "Profissional",
                 total = todos.Count(c => c.Categoria == cat),
                 novosEssaSemana = todos.Count(c => c.Categoria == cat && c.DataCriacao.HasValue && c.DataCriacao.Value >= seteDiasAtras),
-                metaSemanal = 15
+                metaSemanal = 15,
+                cards = todos.Where(c => c.Categoria == cat)
+                    .OrderBy(c => c.Palavra)
+                    .Select(c => new { c.Palavra, c.Traducao })
+                    .ToList()
             })
         };
 
